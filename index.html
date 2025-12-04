@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Potatoes AI 🥔</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #151520;
+            --bg-tertiary: #1e1e2e;
+            --text-primary: #e0e0e0;
+            --text-secondary: #a0a0b0;
+            --accent: #ff8c00;
+            --accent-dark: #cc7000;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --border: #2d2d3d;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Login Screen */
+        .login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .login-container {
+            background: var(--bg-secondary);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            width: 90%;
+            max-width: 400px;
+            border: 1px solid var(--border);
+        }
+
+        .login-title {
+            text-align: center;
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            color: var(--accent);
+        }
+
+        .login-subtitle {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+            font-size: 0.9rem;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 14px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .login-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(255, 140, 0, 0.1);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .login-btn:hover {
+            background: var(--accent-dark);
+            transform: translateY(-1px);
+        }
+
+        .login-error {
+            color: var(--danger);
+            font-size: 0.9rem;
+            margin-top: 10px;
+            text-align: center;
+            display: none;
+        }
+
+        /* Main Interface */
+        .main-container {
+            display: none;
+            height: 100vh;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-secondary);
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-logo {
+            font-size: 1.8rem;
+        }
+
+        .header-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--accent), #ff6b35);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+
+        /* Chat Area */
+        .chat-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            background: var(--bg-primary);
+        }
+
+        .message {
+            margin-bottom: 20px;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .user-message {
+            text-align: right;
+        }
+
+        .message-bubble {
+            display: inline-block;
+            padding: 12px 18px;
+            border-radius: 18px;
+            max-width: 70%;
+            word-wrap: break-word;
+            line-height: 1.5;
+        }
+
+        .user-message .message-bubble {
+            background: var(--accent);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .ai-message .message-bubble {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-bottom-left-radius: 4px;
+        }
+
+        .message-time {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .typing-indicator {
+            display: inline-flex;
+            gap: 4px;
+            padding: 12px 18px;
+            background: var(--bg-tertiary);
+            border-radius: 18px;
+            border: 1px solid var(--border);
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--text-secondary);
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        /* Input Area */
+        .input-area {
+            padding: 20px 24px;
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border);
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 12px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 14px 18px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            resize: none;
+            min-height: 50px;
+            max-height: 150px;
+            line-height: 1.5;
+        }
+
+        .message-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .send-btn {
+            padding: 0 24px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            font-weight: 600;
+        }
+
+        .send-btn:hover {
+            background: var(--accent-dark);
+        }
+
+        .send-btn:disabled {
+            background: var(--border);
+            cursor: not-allowed;
+        }
+
+        /* Admin Panel */
+        .admin-panel {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 380px;
+            height: 100%;
+            background: var(--bg-secondary);
+            border-left: 1px solid var(--border);
+            transition: right 0.3s ease;
+            z-index: 2000;
+            overflow-y: auto;
+        }
+
+        .admin-panel.active {
+            right: 0;
+        }
+
+        .admin-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .close-admin {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .admin-content {
+            padding: 20px;
+        }
+
+        .admin-section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .users-list {
+            list-style: none;
+        }
+
+        .user-item {
+            padding: 12px;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--border);
+        }
+
+        .user-name {
+            font-weight: 500;
+        }
+
+        .user-status {
+            font-size: 0.8rem;
+            padding: 3px 8px;
+            border-radius: 12px;
+            background: var(--success);
+            color: white;
+        }
+
+        .admin-btn {
+            width: 100%;
+            padding: 12px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .admin-btn:hover {
+            background: var(--accent-dark);
+            transform: translateY(-1px);
+        }
+
+        .admin-btn.danger {
+            background: var(--danger);
+        }
+
+        .admin-btn.danger:hover {
+            background: #dc2626;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .stat-card {
+            background: var(--bg-tertiary);
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Overlay */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            z-index: 1500;
+        }
+
+        .overlay.active {
+            display: block;
+        }
+
+        /* Admin Button in Header */
+        .admin-toggle {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-left: 12px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .admin-panel {
+                width: 100%;
+                right: -100%;
+            }
+            
+            .message-bubble {
+                max-width: 85%;
+            }
+            
+            .login-container {
+                padding: 30px 20px;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3d3d4d;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-container">
+            <div class="login-title">🥔 Potatoes AI</div>
+            <p class="login-subtitle">Masukkan nama unik untuk mulai chat</p>
+            <input type="text" class="login-input" id="usernameInput" placeholder="Nama pengguna">
+            <button class="login-btn" id="loginBtn">Mulai Chat</button>
+            <div class="login-error" id="loginError"></div>
+        </div>
+    </div>
+
+    <!-- Main Interface -->
+    <div class="main-container" id="mainContainer">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-left">
+                <div class="header-logo">🥔</div>
+                <div class="header-title">Potatoes AI</div>
+            </div>
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar">U</div>
+                <div>
+                    <div id="userName">User</div>
+                    <div style="font-size: 0.8rem; color: var(--text-secondary);" id="userStatus"></div>
+                </div>
+                <button class="admin-toggle" id="adminToggle" style="display: none;">Admin</button>
+            </div>
+        </div>
+
+        <!-- Chat Area -->
+        <div class="chat-area" id="chatArea">
+            <!-- Messages will appear here -->
+        </div>
+
+        <!-- Input Area -->
+        <div class="input-area">
+            <div class="input-wrapper">
+                <textarea class="message-input" id="messageInput" placeholder="Tulis pesan..." rows="1"></textarea>
+                <button class="send-btn" id="sendBtn">Kirim</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overlay -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Admin Panel -->
+    <div class="admin-panel" id="adminPanel">
+        <div class="admin-header">
+            <div class="admin-title">Admin Panel 🥔</div>
+            <button class="close-admin" id="closeAdmin">×</button>
+        </div>
+        
+        <div class="admin-content">
+            <div class="admin-section">
+                <div class="section-title">Statistik Sistem</div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalUsers">0</div>
+                        <div class="stat-label">Total Pengguna</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="activeUsers">0</div>
+                        <div class="stat-label">Aktif Hari Ini</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalMessages">0</div>
+                        <div class="stat-label">Total Pesan</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="systemStatus">ON</div>
+                        <div class="stat-label">Status Sistem</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-section">
+                <div class="section-title">Daftar Pengguna</div>
+                <div class="users-list" id="usersList">
+                    <!-- Users will appear here -->
+                </div>
+            </div>
+
+            <div class="admin-section">
+                <div class="section-title">Fitur Admin</div>
+                <button class="admin-btn" id="exportData">📥 Ekspor Data</button>
+                <button class="admin-btn" id="clearChats">🗑️ Hapus Semua Chat</button>
+                <button class="admin-btn danger" id="resetSystem">🔄 Reset Sistem</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Database in localStorage
+        const DB = {
+            users: JSON.parse(localStorage.getItem('potatoes_users') || '[]'),
+            messages: JSON.parse(localStorage.getItem('potatoes_messages') || '[]'),
+            sessions: JSON.parse(localStorage.getItem('potatoes_sessions') || '{}'),
+            
+            saveUsers() {
+                localStorage.setItem('potatoes_users', JSON.stringify(this.users));
+            },
+            
+            saveMessages() {
+                localStorage.setItem('potatoes_messages', JSON.stringify(this.messages));
+            },
+            
+            saveSessions() {
+                localStorage.setItem('potatoes_sessions', JSON.stringify(this.sessions));
+            },
+            
+            addUser(username) {
+                const user = {
+                    id: Date.now().toString(),
+                    username: username,
+                    createdAt: new Date().toISOString(),
+                    lastLogin: new Date().toISOString(),
+                    messageCount: 0,
+                    isActive: true
+                };
+                this.users.push(user);
+                this.saveUsers();
+                return user;
+            },
+            
+            findUser(username) {
+                return this.users.find(u => u.username.toLowerCase() === username.toLowerCase());
+            },
+            
+            updateLastLogin(username) {
+                const user = this.findUser(username);
+                if (user) {
+                    user.lastLogin = new Date().toISOString();
+                    user.isActive = true;
+                    this.saveUsers();
+                }
+            },
+            
+            addMessage(username, content, isAI = false) {
+                const message = {
+                    id: Date.now().toString(),
+                    username: username,
+                    content: content,
+                    isAI: isAI,
+                    timestamp: new Date().toISOString()
+                };
+                this.messages.push(message);
+                this.saveMessages();
+                
+                // Update user message count
+                const user = this.findUser(username);
+                if (user && !isAI) {
+                    user.messageCount = (user.messageCount || 0) + 1;
+                    this.saveUsers();
+                }
+                
+                return message;
+            },
+            
+            getActiveUsers() {
+                const today = new Date();
+                return this.users.filter(user => {
+                    const lastLogin = new Date(user.lastLogin);
+                    return (today - lastLogin) < 24 * 60 * 60 * 1000; // Within 24 hours
+                });
+            }
+        };
+
+        // Current session
+        let currentUser = null;
+        let isAdmin = false;
+
+        // DOM Elements
+        const loginScreen = document.getElementById('loginScreen');
+        const mainContainer = document.getElementById('mainContainer');
+        const usernameInput = document.getElementById('usernameInput');
+        const loginBtn = document.getElementById('loginBtn');
+        const loginError = document.getElementById('loginError');
+        const userAvatar = document.getElementById('userAvatar');
+        const userName = document.getElementById('userName');
+        const userStatus = document.getElementById('userStatus');
+        const adminToggle = document.getElementById('adminToggle');
+        const chatArea = document.getElementById('chatArea');
+        const messageInput = document.getElementById('messageInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const overlay = document.getElementById('overlay');
+        const adminPanel = document.getElementById('adminPanel');
+        const closeAdmin = document.getElementById('closeAdmin');
+        const totalUsers = document.getElementById('totalUsers'); 
+        const activeUsers = document.getElementById('activeUsers');
+        const totalMessages = document.getElementById('totalMessages');
+        const systemStatus = document.getElementById('systemStatus');
+        const usersList = document.getElementById('usersList');
+        const exportDataBtn = document.getElementById('exportData');
+        const clearChatsBtn = document.getElementById('clearChats');
+        const resetSystemBtn = document.getElementById('resetSystem');
+
+        // Check for existing session
+        function checkSession() {
+            const sessionUsername = localStorage.getItem('current_session');
+            if (sessionUsername && DB.findUser(sessionUsername)) {
+                loginWithUser(sessionUsername);
+            }
+        }
+
+        // Login with existing user
+        function loginWithUser(username) {
+            currentUser = DB.findUser(username);
+            if (!currentUser) {
+                currentUser = DB.addUser(username);
+            }
+            
+            DB.updateLastLogin(username);
+            DB.sessions[username] = new Date().toISOString();
+            DB.saveSessions();
+            localStorage.setItem('current_session', username);
+            
+            // Check if admin (first user becomes admin)
+            isAdmin = DB.users[0] && DB.users[0].username === username;
+            
+            // Update UI
+            userAvatar.textContent = username.charAt(0).toUpperCase();
+            userName.textContent = username;
+            userStatus.textContent = isAdmin ? 'Administrator' : 'Pengguna';
+            
+            if (isAdmin) {
+                adminToggle.style.display = 'block';
+            }
+            
+            loginScreen.style.display = 'none';
+            mainContainer.style.display = 'flex';
+            
+            // Load previous messages
+            loadMessages();
+            
+            // Welcome message
+            setTimeout(() => {
+                addAIMessage(getWelcomeMessage());
+            }, 500);
+        }
+
+        // Handle login
+        function handleLogin() {
+            const username = usernameInput.value.trim();
+            
+            if (!username) {
+                showError('Masukkan nama terlebih dahulu');
+                return;
+            }
+            
+            if (username.length < 3) {
+                showError('Nama minimal 3 karakter');
+                return;
+            }
+            
+            if (username.length > 20) {
+                showError('Nama maksimal 20 karakter');
+                return;
+            }
+            
+            // Check if username already exists
+            const existingUser = DB.findUser(username);
+            if (existingUser) {
+                showError('Nama ini sudah digunakan, pilih nama lain');
+                return;
+            }
+            
+            // Create new user and login
+            currentUser = DB.addUser(username);
+            loginWithUser(username);
+        }
+
+        function showError(message) {
+            loginError.textContent = message;
+            loginError.style.display = 'block';
+            setTimeout(() => {
+                loginError.style.display = 'none';
+            }, 3000);
+        }
+
+        function getWelcomeMessage() {
+            if (isAdmin) {
+                return `Selamat datang kembali, ${currentUser.username}! 👑\n\n` +
+                       `Anda memiliki akses administrator penuh.\n` +
+                       `Gunakan tombol Admin di pojok kanan untuk mengelola sistem.`;
+            }
+            
+            return `Halo ${currentUser.username}! 👋\n\n` +
+                   `Saya Potatoes AI, asisten AI yang siap membantu Anda.\n` +
+                   `Anda adalah pengguna ke-${DB.users.length} dalam sistem.\n\n` +
+                   `Apa yang bisa saya bantu hari ini?`;
+        }
+
+        // Message functions
+        function addMessage(content, isAI = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isAI ? 'ai-message' : 'user-message'}`;
+            
+            const bubble = document.createElement('div');
+            bubble.className = 'message-bubble';
+            bubble.textContent = content;
+            
+            const time = document.createElement('div');
+            time.className = 'message-time';
+            time.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            
+            messageDiv.appendChild(bubble);
+            messageDiv.appendChild(time);
+            chatArea.appendChild(messageDiv);
+            
+            // Save to database if not typing indicator
+            if (content !== '...') {
+                DB.addMessage(currentUser.username, content, isAI);
+            }
+            
+            scrollToBottom();
+        }
+
+        function addAIMessage(content) {
+            addMessage(content, true);
+        }
+
+        function showTyping() {
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message ai-message';
+            typingDiv.id = 'typingIndicator';
+            
+            const bubble = document.createElement('div');
+            bubble.className = 'typing-indicator';
+            bubble.innerHTML = `
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            `;
+            
+            typingDiv.appendChild(bubble);
+            chatArea.appendChild(typingDiv);
+            scrollToBottom();
+        }
+
+        function removeTyping() {
+            const typing = document.getElementById('typingIndicator');
+            if (typing) typing.remove();
+        }
+
+        function scrollToBottom() {
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        // Load previous messages
+        function loadMessages() {
+            chatArea.innerHTML = '';
+            const userMessages = DB.messages.filter(m => 
+                m.username === currentUser.username || m.isAI
+            );
+            
+            // Show only last 20 messages
+            const recentMessages = userMessages.slice(-20);
+            recentMessages.forEach(msg => {
+                addMessage(msg.content, msg.isAI);
+            });
+            
+            scrollToBottom();
+        }
+
+        // Send message
+        function sendMessage() {
+            const content = messageInput.value.trim();
+            if (!content || !currentUser) return;
+            
+            // Add user message
+            addMessage(content);
+            messageInput.value = '';
+            messageInput.style.height = 'auto';
+            
+            // Show typing
+            showTyping();
+            
+            // Generate AI response
+            setTimeout(() => {
+                removeTyping();
+                const response = generateAIResponse(content);
+                addAIMessage(response);
+            }, 800 + Math.random() * 800);
+        }
+
+        // Enhanced AI response generator
+        function generateAIResponse(input) {
+            const lowerInput = input.toLowerCase();
+            
+            // Greetings
+            if (/halo|hai|hi|helo|hello|hey/.test(lowerInput)) {
+                const greetings = [
+                    `Halo ${currentUser.username}! Apa kabar hari ini?`,
+                    `Hai! Senang berbicara dengan Anda. Ada yang bisa saya bantu?`,
+                    `Halo! Saya Potatoes AI, siap membantu Anda.`,
+                    `Hai ${currentUser.username}! Semangat pagi/siang/malam!`
+                ];
+                return greetings[Math.floor(Math.random() * greetings.length)];
+            }
+            
+            // Name question
+            if (/nama mu|siapa kamu|kamu siapa/.test(lowerInput)) {
+                return `Saya Potatoes AI! 🥔 Nama saya terinspirasi dari kentang karena saya sederhana namun berguna, seperti kentang yang bisa menjadi berbagai macam makanan!`;
+            }
+            
+            // Help
+            if (/bantu|help|tolong|fitur|bisa apa/.test(lowerInput)) {
+                return `Saya bisa membantu Anda dengan:\n\n` +
+                       `• 💬 Berbicara tentang topik apapun\n` +
+                       `• 🧠 Menjawab pertanyaan umum\n` +
+                       `• 💡 Memberikan ide dan saran\n` +
+                       `• 📚 Berbagi pengetahuan\n` +
+                       `• 😊 Menjadi teman berbicara\n\n` +
+                       `Coba tanyakan sesuatu!`;
+            }
+            
+            // Thank you
+            if (/terima kasih|thanks|makasih|thank you/.test(lowerInput)) {
+                return `Sama-sama ${currentUser.username}! 😊 Senang bisa membantu Anda.`;
+            }
+            
+            // How are you
+            if (/apa kabar|how are you|gimana kabar/.test(lowerInput)) {
+                return `Saya selalu baik-baik saja karena saya AI! 😄\nBagaimana dengan Anda, ${currentUser.username}?`;
+            }
+            
+            // Time/date
+            if (/jam|waktu|tanggal|hari ini/.test(lowerInput)) {
+                const now = new Date();
+                return `Sekarang jam ${now.getHours()}:${now.getMinutes().toString().padStart(2, '0')}\n` +
+                       `Tanggal: ${now.toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}`;
+            }
+            
+            // Math
+            if (/berapa|hitung|kali|tambah|kurang|bagi/.test(lowerInput)) {
+                try {
+                    // Remove non-math characters and eval (safe because it's client-side)
+                    const mathExpr = input.replace(/[^0-9+\-*/().]/g, '');
+                    if (mathExpr) {
+                        const result = eval(mathExpr);
+                        return `Hasil dari ${mathExpr} adalah ${result}`;
+                    }
+                } catch (e) {
+                    // Ignore errors
+                }
+            }
+            
+            // Default intelligent responses
+            const responses = [
+                `Menarik pertanyaannya! ${input}\n\nBerdasarkan pemahaman saya...`,
+                `Pertanyaan yang bagus! Mari kita bahas tentang ${input}`,
+                `Hmm, ${input} ya? Itu topik yang sangat menarik untuk didiskusikan.`,
+                `Saya memahami pertanyaan Anda tentang ${input}. Berikut adalah pandangan saya:`,
+                `Wah, ${input} adalah sesuatu yang sering ditanyakan! Berdasarkan pengetahuan saya...`,
+                `Untuk ${input}, saya bisa memberikan beberapa perspektif:\n\n1. Dari sisi logika\n2. Dari pengalaman umum\n3. Dari data yang tersedia`,
+                `Pertanyaan yang mendalam! ${input}\n\nMari kita eksplorasi bersama-sama.`
+            ];
+            
+            return responses[Math.floor(Math.random() * responses.length)];
+        }
+
+        // Admin functions
+        function openAdminPanel() {
+            adminPanel.classList.add('active');
+            overlay.classList.add('active');
+            updateAdminStats();
+        }
+
+        function closeAdminPanel() {
+            adminPanel.classList.remove('active');
+            overlay.classList.remove('active');
+        }
+
+        function updateAdminStats() {
+            totalUsers.textContent = DB.users.length;
+            activeUsers.textContent = DB.getActiveUsers().length;
+            totalMessages.textContent = DB.messages.length;
+            systemStatus.textContent = 'ON';
+            
+            // Update users list
+            usersList.innerHTML = '';
+            DB.users.forEach(user => {
+                const li = document.createElement('li');
+                li.className = 'user-item';
+                li.innerHTML = `
+                    <div>
+                        <div class="user-name">${user.username}</div>
+                        <div style="font-size: 0.8rem; color: var(--text-secondary);">
+                            Bergabung: ${new Date(user.createdAt).toLocaleDateString('id-ID')}
+                        </div>
+                    </div>
+                    <div class="user-status">${user.messageCount} pesan</div>
+                `;
+                usersList.appendChild(li);
+            });
+        }
+
+        function exportData() {
+            const data = {
+                users: DB.users,
+                messages: DB.messages,
+                exportDate: new Date().toISOString()
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `potatoes-ai-backup-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            alert('Data berhasil diekspor!');
+        }
+
+        function clearAllChats() {
+            if (confirm('Apakah Anda yakin ingin menghapus semua percakapan?')) {
+                DB.messages = [];
+                DB.saveMessages();
+                chatArea.innerHTML = '';
+                addAIMessage('Semua percakapan telah dihapus. Mulai percakapan baru!');
+                alert('Semua percakapan telah dihapus.');
+            }
+        }
+
+        function resetSystem() {
+            if (confirm('⚠️ PERINGATAN!\n\nReset sistem akan:\n1. Hapus semua pengguna\n2. Hapus semua pesan\n3. Hapus semua sesi\n\nYakin ingin melanjutkan?')) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+
+        // Event Listeners
+        loginBtn.addEventListener('click', handleLogin);
+        usernameInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleLogin();
+        });
+
+        sendBtn.addEventListener('click', sendMessage);
+        messageInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        // Auto-resize textarea
+        messageInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 150) + 'px';
+        });
+
+        // Admin panel events
+        adminToggle.addEventListener('click', openAdminPanel);
+        closeAdmin.addEventListener('click', closeAdminPanel);
+        overlay.addEventListener('click', closeAdminPanel);
+        exportDataBtn.addEventListener('click', exportData);
+        clearChatsBtn.addEventListener('click', clearAllChats);
+        resetSystemBtn.addEventListener('click', resetSystem);
+
+        // Initialize
+        checkSession();
+    </script>
+</body>
+</html>
