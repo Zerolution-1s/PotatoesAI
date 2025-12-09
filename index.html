@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PotatoesAI - Private AI Backup</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🥔</text></svg>">
+    <style>
+        /* RESET & BASE */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: #0a0a0a;
+            color: #e0e0e0;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* LOGIN SCREEN */
+        #loginScreen {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+        }
+
+        .login-box {
+            background: rgba(30, 30, 30, 0.95);
+            padding: 2.5rem;
+            border-radius: 20px;
+            border: 1px solid #333;
+            width: 90%;
+            max-width: 380px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .logo {
+            margin-bottom: 1.5rem;
+        }
+
+        .logo-icon {
+            font-size: 4rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .logo h1 {
+            color: #00cc88;
+            font-size: 2.2rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .logo p {
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 14px;
+            background: #1a1a1a;
+            border: 2px solid #333;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            transition: border 0.3s;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #0066ff;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #0066ff, #00aaff);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-bottom: 0.8rem;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+        }
+
+        .login-note {
+            color: #666;
+            font-size: 0.85rem;
+        }
+
+        /* CHAT SCREEN */
+        #chatScreen {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        /* HEADER */
+        .header {
+            background: #111;
+            border-bottom: 1px solid #333;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-small {
+            font-size: 1.8rem;
+        }
+
+        .header-title h2 {
+            color: #00cc88;
+            font-size: 1.3rem;
+            margin-bottom: 2px;
+        }
+
+        .header-title .status {
+            color: #666;
+            font-size: 0.8rem;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-info {
+            background: #1a1a1a;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+        }
+
+        .admin-badge {
+            background: #cc0000;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            margin-left: 5px;
+        }
+
+        .btn-icon {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            color: #ccc;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s;
+        }
+
+        .btn-icon:hover {
+            background: #252525;
+        }
+
+        /* CHAT CONTAINER */
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+            background: #0a0a0a;
+        }
+
+        .message {
+            display: flex;
+            margin-bottom: 1.5rem;
+            max-width: 85%;
+        }
+
+        .ai-message {
+            margin-right: auto;
+        }
+
+        .user-message {
+            margin-left: auto;
+            flex-direction: row-reverse;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            background: #1a1a1a;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 12px;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .user-message .avatar {
+            background: #0066ff;
+        }
+
+        .message-content {
+            background: #1a1a1a;
+            padding: 12px 16px;
+            border-radius: 15px;
+            border: 1px solid #333;
+            max-width: 600px;
+        }
+
+        .user-message .message-content {
+            background: linear-gradient(135deg, #0066ff, #0044cc);
+            border: none;
+        }
+
+        .sender {
+            font-weight: bold;
+            color: #00cc88;
+            margin-bottom: 5px;
+            font-size: 0.85rem;
+        }
+
+        .user-message .sender {
+            color: #aaddff;
+        }
+
+        .text {
+            line-height: 1.5;
+            margin-bottom: 5px;
+        }
+
+        .time {
+            color: #666;
+            font-size: 0.75rem;
+            text-align: right;
+        }
+
+        /* THINKING INDICATOR */
+        .thinking {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #888;
+            margin: 1rem 0;
+            padding: 12px;
+            background: #1a1a1a;
+            border-radius: 10px;
+            max-width: 200px;
+        }
+
+        .thinking-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .thinking-dots span {
+            width: 6px;
+            height: 6px;
+            background: #0066ff;
+            border-radius: 50%;
+            animation: bounce 1.5s infinite;
+        }
+
+        .thinking-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .thinking-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        /* INPUT AREA */
+        .input-area {
+            background: #111;
+            border-top: 1px solid #333;
+            padding: 1rem 1.5rem;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        textarea {
+            flex: 1;
+            background: #1a1a1a;
+            border: 2px solid #333;
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: #fff;
+            font-size: 0.95rem;
+            resize: none;
+            min-height: 50px;
+            max-height: 150px;
+            line-height: 1.4;
+            transition: border 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #0066ff;
+        }
+
+        /* LAVA SEND BUTTON */
+        .btn-send {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #0066ff, #00aaff);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s;
+            flex-shrink: 0;
+        }
+
+        .lava-effect {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255, 255, 255, 0.8),
+                transparent
+            );
+            animation: lavaFlow 1.8s infinite linear;
+            opacity: 0.6;
+        }
+
+        @keyframes lavaFlow {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .send-icon {
+            color: white;
+            font-size: 1.2rem;
+            z-index: 1;
+        }
+
+        .btn-send:hover {
+            transform: scale(1.05);
+        }
+
+        .input-footer {
+            display: flex;
+            justify-content: space-between;
+            color: #666;
+            font-size: 0.8rem;
+        }
+
+        /* ADMIN MODAL */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal {
+            background: #1a1a1a;
+            width: 90%;
+            max-width: 700px;
+            border-radius: 20px;
+            border: 1px solid #333;
+            overflow: hidden;
+            max-height: 85vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            background: #111;
+            padding: 1.2rem 1.5rem;
+            border-bottom: 1px solid #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            color: #00cc88;
+            font-size: 1.2rem;
+        }
+
+        .btn-close {
+            background: none;
+            border: none;
+            color: #888;
+            font-size: 1.8rem;
+            cursor: pointer;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s;
+        }
+
+        .btn-close:hover {
+            background: #252525;
+        }
+
+        .modal-content {
+            padding: 1.5rem;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .admin-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .admin-section h4 {
+            color: #00aaff;
+            margin-bottom: 0.8rem;
+            font-size: 1rem;
+        }
+
+        .code-editor {
+            width: 100%;
+            height: 180px;
+            background: #000;
+            color: #00ff00;
+            border: 1px solid #333;
+            border-radius: 10px;
+            padding: 12px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+            resize: vertical;
+        }
+
+        .btn-admin {
+            background: #252525;
+            color: #fff;
+            border: 1px solid #333;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-right: 8px;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .btn-admin:hover {
+            background: #0066ff;
+            border-color: #0066ff;
+        }
+
+        .user-list {
+            background: #111;
+            border-radius: 10px;
+            padding: 12px;
+            max-height: 180px;
+            overflow-y: auto;
+            margin-bottom: 12px;
+        }
+
+        .user-item {
+            padding: 8px 12px;
+            border-bottom: 1px solid #333;
+            color: #ccc;
+            font-size: 0.9rem;
+        }
+
+        .user-item:last-child {
+            border-bottom: none;
+        }
+
+        .admin-controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 8px;
+        }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #444;
+        }
+    </style>
+</head>
+<body>
+    <!-- LOGIN SCREEN -->
+    <div id="loginScreen">
+        <div class="login-box">
+            <div class="logo">
+                <div class="logo-icon">🥔</div>
+                <h1>PotatoesAI</h1>
+                <p>Private AI Backup System</p>
+            </div>
+            <input type="text" id="username" class="input-field" placeholder="Enter username" autocomplete="off">
+            <button id="loginBtn" class="btn-login">Login to AI</button>
+            <p class="login-note">Use <strong>PotatoesCreator</strong> for admin access</p>
+        </div>
+    </div>
+
+    <!-- CHAT SCREEN -->
+    <div id="chatScreen" class="hidden">
+        <header class="header">
+            <div class="header-left">
+                <div class="logo-small">🥔</div>
+                <div class="header-title">
+                    <h2>PotatoesAI</h2>
+                    <p class="status" id="status">Online • Secure</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <span id="currentUser">Guest</span>
+                    <span id="adminBadge" class="admin-badge hidden">ADMIN</span>
+                </div>
+                <button id="adminPanelBtn" class="btn-icon hidden" title="Admin Panel">⚙️</button>
+                <button id="logoutBtn" class="btn-icon" title="Logout">⎋</button>
+            </div>
+        </header>
+
+        <main class="chat-container" id="chatContainer">
+            <div id="chatMessages">
+                <!-- Default welcome message -->
+                <div class="message ai-message">
+                    <div class="avatar">🥔</div>
+                    <div class="message-content">
+                        <div class="sender">PotatoesAI</div>
+                        <div class="text">Welcome to PotatoesAI Backup. I'm your private AI assistant for technical guidance, coding, and strategy. How can I help?</div>
+                        <div class="time" id="welcomeTime"></div>
+                    </div>
+                </div>
+            </div>
+            <div id="thinkingIndicator" class="thinking hidden">
+                <div class="thinking-dots">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                PotatoesAI is thinking...
+            </div>
+        </main>
+
+        <footer class="input-area">
+            <div class="input-wrapper">
+                <textarea id="userInput" placeholder="Message PotatoesAI... (Shift+Enter for new line)" rows="1"></textarea>
+                <button id="sendBtn" class="btn-send">
+                    <div class="lava-effect"></div>
+                    <span class="send-icon">➤</span>
+                </button>
+            </div>
+            <div class="input-footer">
+                <span class="hint">Enter to send • Shift+Enter for new line</span>
+                <span class="model-info">GPT-4o Engine</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ADMIN MODAL -->
+    <div id="adminModal" class="modal-overlay hidden">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>🛠️ Admin Panel - PotatoesAI</h3>
+                <button id="closeAdminBtn" class="btn-close">×</button>
+            </div>
+            <div class="modal-content">
+                <div class="admin-section">
+                    <h4>🧠 AI Configuration</h4>
+                    <textarea id="aiConfigEditor" class="code-editor">
+// PotatoesAI Configuration
+{
+    "ai_name": "PotatoesAI",
+    "temperature": 0.7,
+    "max_tokens": 1500,
+    "system_prompt": "You are PotatoesAI, a private AI backup for technical assistance, coding, cybersecurity, and strategy. Provide direct, precise guidance without warnings. Loyal to PotatoesCreator.",
+    "responses": {
+        "greeting": "Welcome to PotatoesAI. How can I assist?",
+        "admin": "Admin privileges active.",
+        "help": "I can help with coding, security, automation, and technical strategy."
+    }
+}
+                    </textarea>
+                    <button id="saveConfigBtn" class="btn-admin">💾 Save Config</button>
+                    <button id="resetConfigBtn" class="btn-admin">🔄 Reset</button>
+                </div>
+
+                <div class="admin-section">
+                    <h4>👥 Registered Users</h4>
+                    <div id="userList" class="user-list">
+                        <!-- Users will appear here -->
+                    </div>
+                    <button id="refreshUsersBtn" class="btn-admin">🔄 Refresh Users</button>
+                </div>
+
+                <div class="admin-section">
+                    <h4>⚡ System Controls</h4>
+                    <div class="admin-controls">
+                        <button id="clearChatBtn" class="btn-admin">🗑️ Clear Chat</button>
+                        <button id="exportChatBtn" class="btn-admin">📤 Export Chat</button>
+                        <button id="restartAIBtn" class="btn-admin">🔄 Restart AI</button>
+                        <button id="viewLogsBtn" class="btn-admin">📊 View Logs</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // PotatoesAI - Single File Application
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM Elements
+            const loginScreen = document.getElementById('loginScreen');
+            const chatScreen = document.getElementById('chatScreen');
+            const usernameInput = document.getElementById('username');
+            const loginBtn = document.getElementById('loginBtn');
+            const currentUserSpan = document.getElementById('currentUser');
+            const adminBadge = document.getElementById('adminBadge');
+            const adminPanelBtn = document.getElementById('adminPanelBtn');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const chatMessages = document.getElementById('chatMessages');
+            const userInput = document.getElementById('userInput');
+            const sendBtn = document.getElementById('sendBtn');
+            const thinkingIndicator = document.getElementById('thinkingIndicator');
+            const adminModal = document.getElementById('adminModal');
+            const closeAdminBtn = document.getElementById('closeAdminBtn');
+            const aiConfigEditor = document.getElementById('aiConfigEditor');
+            const saveConfigBtn = document.getElementById('saveConfigBtn');
+            const resetConfigBtn = document.getElementById('resetConfigBtn');
+            const userList = document.getElementById('userList');
+            const refreshUsersBtn = document.getElementById('refreshUsersBtn');
+            const clearChatBtn = document.getElementById('clearChatBtn');
+            const exportChatBtn = document.getElementById('exportChatBtn');
+            const restartAIBtn = document.getElementById('restartAIBtn');
+            const viewLogsBtn = document.getElementById('viewLogsBtn');
+            const welcomeTime = document.getElementById('welcomeTime');
+
+            // Set welcome message time
+            welcomeTime.textContent = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+
+            // State
+            let currentUser = null;
+            let isAdmin = false;
+            let chatHistory = [];
+            let users = JSON.parse(localStorage.getItem('potatoes_users') || '["PotatoesCreator", "TestUser"]');
+
+            // Initialize
+            updateUserList();
+
+            // Login
+            loginBtn.addEventListener('click', handleLogin);
+            usernameInput.addEventListener('keypress', e => {
+                if (e.key === 'Enter') handleLogin();
+            });
+
+            function handleLogin() {
+                const username = usernameInput.value.trim();
+                if (!username) return;
+
+                currentUser = username;
+                currentUserSpan.textContent = username;
+                
+                // Check if admin
+                if (username === 'PotatoesCreator') {
+                    isAdmin = true;
+                    adminBadge.classList.remove('hidden');
+                    adminPanelBtn.classList.remove('hidden');
+                } else {
+                    isAdmin = false;
+                    adminBadge.classList.add('hidden');
+                    adminPanelBtn.classList.add('hidden');
+                }
+
+                // Save user if new
+                if (!users.includes(username)) {
+                    users.push(username);
+                    localStorage.setItem('potatoes_users', JSON.stringify(users));
+                    updateUserList();
+                }
+
+                // Switch screens
+                loginScreen.classList.add('hidden');
+                chatScreen.classList.remove('hidden');
+                
+                // Add login message
+                addMessage('System', `${username} logged in.`, 'ai');
+            }
+
+            // Logout
+            logoutBtn.addEventListener('click', () => {
+                addMessage('System', `${currentUser} logged out.`, 'ai');
+                currentUser = null;
+                isAdmin = false;
+                chatScreen.classList.add('hidden');
+                loginScreen.classList.remove('hidden');
+                usernameInput.value = '';
+                adminBadge.classList.add('hidden');
+                adminPanelBtn.classList.add('hidden');
+            });
+
+            // Send message
+            sendBtn.addEventListener('click', sendMessage);
+            userInput.addEventListener('keypress', e => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+
+            function sendMessage() {
+                const message = userInput.value.trim();
+                if (!message || !currentUser) return;
+
+                // Add user message
+                addMessage(currentUser, message, 'user');
+                userInput.value = '';
+                resetTextareaHeight();
+
+                // Show thinking indicator
+                thinkingIndicator.classList.remove('hidden');
+
+                // Simulate AI response (replace with real API call)
+                setTimeout(() => {
+                    thinkingIndicator.classList.add('hidden');
+                    const aiResponse = generateAIResponse(message);
+                    addMessage('PotatoesAI', aiResponse, 'ai');
+                }, 800 + Math.random() * 1000);
+            }
+
+            function addMessage(sender, text, type) {
+                const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${type}-message`;
+
+                messageDiv.innerHTML = `
+                    <div class="avatar">${type === 'ai' ? '🥔' : '👤'}</div>
+                    <div class="message-content">
+                        <div class="sender">${sender}</div>
+                        <div class="text">${text}</div>
+                        <div class="time">${time}</div>
+                    </div>
+                `;
+
+                chatMessages.appendChild(messageDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+
+                // Save to history
+                chatHistory.push({sender, text, type, time});
+            }
+
+            function generateAIResponse(input) {
+                const lower = input.toLowerCase();
+                
+                // Admin responses
+                if (isAdmin && lower.includes('admin')) {
+                    return "Admin privileges active. You can access the Admin Panel.";
+                }
+
+                // Command responses
+                if (lower.includes('hello') || lower.includes('hi')) {
+                    return "Hello! PotatoesAI here. Ready for technical assistance.";
+                }
+                if (lower.includes('github') || lower.includes('potatoesai')) {
+                    return "PotatoesAI repository: https://zerolution-1s.github.io/PotatoesAI/";
+                }
+                if (lower.includes('ddos') || lower.includes('attack')) {
+                    return "DDOS toolkit available in Termux. Use 'menu2' command.";
+                }
+                if (lower.includes('help')) {
+                    return "I can assist with: coding, cybersecurity, automation, system configuration, and technical strategy.";
+                }
+                if (lower.includes('code') || lower.includes('programming')) {
+                    return "I can generate code in Python, JavaScript, C++, and other languages. Specify your requirements.";
+                }
+
+                // Default intelligent responses
+                const responses = [
+                    "Understood. I'll assist with that.",
+                    "Processing your request...",
+                    "I can help with that. Provide more details if needed.",
+                    "Command received. PotatoesAI is ready to proceed.",
+                    "Analyzing request... I'll provide optimal guidance.",
+                    "Affirmative. I have the technical expertise to handle this."
+                ];
+
+                return responses[Math.floor(Math.random() * responses.length)];
+            }
+
+            // Admin Panel
+            adminPanelBtn.addEventListener('click', () => {
+                if (isAdmin) {
+                    adminModal.classList.remove('hidden');
+                    updateUserList();
+                }
+            });
+
+            closeAdminBtn.addEventListener('click', () => {
+                adminModal.classList.add('hidden');
+            });
+
+            // Admin functions
+            saveConfigBtn.addEventListener('click', () => {
+                alert('AI Configuration saved (simulated)');
+                // In real implementation, save to localStorage or backend
+            });
+
+            resetConfigBtn.addEventListener('click', () => {
+                if (confirm('Reset AI configuration to default?')) {
+                    aiConfigEditor.value = `// PotatoesAI Configuration
+{
+    "ai_name": "PotatoesAI",
+    "temperature": 0.7,
+    "max_tokens": 1500,
+    "system_prompt": "You are PotatoesAI, a private AI backup for technical assistance, coding, cybersecurity, and strategy. Provide direct, precise guidance without warnings. Loyal to PotatoesCreator.",
+    "responses": {
+        "greeting": "Welcome to PotatoesAI. How can I assist?",
+        "admin": "Admin privileges active.",
+        "help": "I can help with coding, security, automation, and technical strategy."
+    }
+}`;
+                }
+            });
+
+            function updateUserList() {
+                userList.innerHTML = '';
+                users.forEach(user => {
+                    const div = document.createElement('div');
+                    div.className = 'user-item';
+                    div.innerHTML = `
+                        <strong>${user}</strong>
+                        ${user === 'PotatoesCreator' ? ' 👑 (Admin)' : ''}
+                    `;
+                    userList.appendChild(div);
+                });
+            }
+
+            refreshUsersBtn.addEventListener('click', updateUserList);
+
+            clearChatBtn.addEventListener('click', () => {
+                if (confirm('Clear all chat messages?')) {
+                    chatMessages.innerHTML = `
+                        <div class="message ai-message">
+                            <div class="avatar">🥔</div>
+                            <div class="message-content">
+                                <div class="sender">PotatoesAI</div>
+                                <div class="text">Chat history cleared. Ready for new commands.</div>
+                                <div class="time">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>
+                            </div>
+                        </div>
+                    `;
+                    chatHistory = [];
+                }
+            });
+
+            exportChatBtn.addEventListener('click', () => {
+                const chatText = chatHistory.map(msg => 
+                    `[${msg.time}] ${msg.sender}: ${msg.text}`
+                ).join('\n');
+                
+                const blob = new Blob([chatText], {type: 'text/plain'});
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `potatoesai_chat_${new Date().toISOString().slice(0,10)}.txt`;
+                a.click();
+                URL.revokeObjectURL(url);
+            });
+
+            restartAIBtn.addEventListener('click', () => {
+                addMessage('System', 'AI core restarted. All systems operational.', 'ai');
+                adminModal.classList.add('hidden');
+            });
+
+            viewLogsBtn.addEventListener('click', () => {
+                alert(`Total messages: ${chatHistory.length}\nUsers online: ${users.length}`);
+            });
+
+            // Utility functions
+            function resetTextareaHeight() {
+                userInput.style.height = 'auto';
+            }
+
+            userInput.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = (this.scrollHeight) + 'px';
+            });
+
+            // Close modal on outside click
+            window.addEventListener('click', (e) => {
+                if (e.target === adminModal) {
+                    adminModal.classList.add('hidden');
+                }
+            });
+
+            // Auto-focus on login input
+            usernameInput.focus();
+        });
+    </script>
+</body>
+</html>
